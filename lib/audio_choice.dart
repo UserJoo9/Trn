@@ -27,10 +27,8 @@ class BoardState {
   final String firmware;
 }
 
-/// One of the supported call-audio modes on the SIM phone:
+/// One of the two supported call-audio modes on the SIM phone:
 ///  - `root`: direct two-way audio using root privileges on the SIM phone.
-///  - `shizuku`: the same audio helper, run as the shell user through
-///    Shizuku (no root).
 ///  - `board`: ESP32 Classic Bluetooth HFP bridge (USB OTG or Wi-Fi).
 class AudioChoice {
   const AudioChoice(this.value, this.title, this.icon, this.info);
@@ -52,16 +50,6 @@ class AudioChoice {
           'محتاج تليفون عليه روت (Magisk أو KernelSU).',
     ),
     AudioChoice(
-      'shizuku',
-      'وضع Shizuku',
-      Icons.shield_outlined,
-      'صوت المكالمة من تليفون الخط من غير روت ومن غير هاردوير، '
-          'عن طريق تطبيق Shizuku (أو Shizuku Next) اللي بيدّي Trrn صلاحية adb.\n\n'
-          'نزّل Shizuku وشغّله (Wireless debugging أو كابل)، وبعدين اسمح لـ Trrn فيه. '
-          'على سامسونج اقفل "حظر USB وهو مقفول" عشان Shizuku ما يقفش لما الشاشة تتقفل.\n\n'
-          'إن صوتك يدخل المكالمة بيعتمد على التليفون نفسه، ولسه بنجربه.',
-    ),
-    AudioChoice(
       'board',
       'وضع ESP',
       Icons.memory_outlined,
@@ -78,7 +66,6 @@ class AudioChoice {
     BoardState board = const BoardState(),
     bool rootGranted = false,
     bool rootTelephonyTx = false,
-    String shizuku = 'not_installed',
   ]) => switch (value) {
     'root' =>
       !root
@@ -88,13 +75,6 @@ class AudioChoice {
           : rootGranted
           ? 'الروت شغال · استماع فقط (جرب أثناء مكالمة لفحص Telephony TX)'
           : 'متاح · اضغط تجهيز واختبار الروت',
-    'shizuku' => switch (shizuku) {
-      'ready' => 'جاهز · Shizuku شغال وTrrn مسموحله',
-      'no_permission' => 'Shizuku شغال · اسمح لـ Trrn فيه',
-      'not_running' => 'Shizuku متسطّب بس مش شغال · شغّله من التطبيق بتاعه',
-      'too_old' => 'نسخة Shizuku قديمة · حدّثها',
-      _ => 'Shizuku مش متسطّب',
-    },
     'board' =>
       !board.found
           ? 'بانتظار توصيل البوردة (افتح إعداد بوردة ESP)'
@@ -108,10 +88,8 @@ class AudioChoice {
     String value,
     bool root, [
     BoardState board = const BoardState(),
-    String shizuku = 'not_installed',
   ]) => switch (value) {
     'root' => root,
-    'shizuku' => shizuku == 'ready' || shizuku == 'no_permission',
     'board' => true,
     _ => false,
   };

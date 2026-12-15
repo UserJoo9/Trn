@@ -109,7 +109,7 @@ UI language: the app's interface is currently **Arabic only** (strings are hard-
 | Call audio via ESP32 board over Wi-Fi | ❌ Failed (up to 90% packet loss, see below) |
 | Call audio via ESP32 over Bluetooth only | ❌ Failed (throughput far too low) |
 | Call audio via root | ⚠️ Implemented, **never verified** on a rooted phone |
-| Call audio via Shizuku (no root) | ⚠️ Selectable in the app ("وضع Shizuku") next to root and ESP; uplink injection **failed on Samsung**, untested elsewhere |
+| Call audio via Shizuku (no root) | ⚠️ Downlink helper in the code but hidden in the UI; uplink injection **failed on Samsung**, untested elsewhere |
 | Android 8 (API 26) support | 🧪 Patch exists, not merged (main is Android 9+) |
 | iOS background without the app open | ❌ Needs a paid Apple Developer account (not available to us) |
 | Internet (away-from-home) relay | ❌ Not started |
@@ -165,7 +165,7 @@ What we found:
 
 [Shizuku](https://shizuku.rikka.app/) lets an app run code as the `shell` user (uid 2000) after a one-time wireless-debugging setup, without root. The shell user holds some privileges normal apps don't.
 
-- **Downlink and call control via Shizuku: works.** The Shizuku helper can capture the far-end voice and get `MANAGE_ONGOING_CALLS` (for DTMF/mute). It is a normal choice on the SIM phone ("وضع Shizuku", next to root and ESP); where the phone drops the uplink it is "listen only".
+- **Downlink and call control via Shizuku: works.** The Shizuku helper can capture the far-end voice and get `MANAGE_ONGOING_CALLS` (for DTMF/mute). This code is in `main` but **hidden from the UI** because without an uplink it is "listen only".
 - **Uplink via the Android 13+ call-audio-interception API** (`AudioManager.getCallUplinkInjectionAudioTrack()`, gated by `CALL_AUDIO_INTERCEPTION`, which `com.android.shell` holds): tested on the S21 Ultra (Android 15, Shizuku 13.6) on 2026-12-05.
   - `isPstnCallAudioInterceptable()` returned `true`, the track was routed to `TELEPHONY_TX`, ~35 s of audio was written with **zero errors**, but **the far end heard nothing** (beep test). The Samsung HAL accepts the writes and drops them ("Playback Started: 0").
   - A second attempt in `MODE_CALL_REDIRECT` also failed: downlink extraction threw `UnsupportedOperationException` and no beeps reached the far end. The phone was restored to normal mode.
